@@ -1,7 +1,512 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faunark</title><style>body{font-family:sans-serif;max-width:720px;margin:2em auto;padding:0 1em;line-height:1.8}</style></head>
-<body><h1>Faunark</h1>
-<p>その場で、または歩きながら探索して、範囲の中にいる生き物と出会い、図鑑に集めるアプリです。</p>
-<p><a href="privacy.html">プライバシーポリシー</a></p>
-</body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faunark｜歩いて出会う、生き物図鑑</title>
+<meta name="description" content="その場で、または歩きながら探索して、範囲の中にいる生き物と出会い、図鑑に集めるアプリです。">
+<meta name="theme-color" content="#0cadec">
+<meta name="apple-itunes-app" content="app-id=6842544839">
+<link rel="canonical" href="https://ravcleavelemon.github.io/faunark/">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Faunark">
+<meta property="og:title" content="Faunark｜歩いて出会う、生き物図鑑">
+<meta property="og:description" content="その場で、または歩きながら探索して、範囲の中にいる生き物と出会い、図鑑に集めるアプリです。">
+<meta property="og:url" content="https://ravcleavelemon.github.io/faunark/">
+<meta property="og:image" content="https://ravcleavelemon.github.io/faunark/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="草原を歩くロボットのアルキと、Faunarkのロゴ">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="assets/stage.webp">
+<link rel="preload" as="font" type="font/woff2" href="assets/rounded-800.woff2" crossorigin>
+<style>
+@font-face{font-family:Rounded;font-weight:800;src:url(assets/rounded-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rounded;font-weight:500;src:url(assets/rounded-500.woff2) format("woff2");font-display:swap}
+:root{--green:#2f9e44;--deep:#1f6e2f;--ink:#17421f;--cream:#fff6df;--line:#e6d6a8;--grass:#49b75c;--orange:#c4681a}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:500 16px/1.8 Rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+h1,h2,h3,b,.cta,.stars{font-weight:800}
+h2{font-size:clamp(25px,6.4vw,40px);line-height:1.35;text-wrap:balance}
+img{display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid #ffb703;outline-offset:3px}
+.ph{display:inline-block}
+
+/* ---- 最初の画面 ---- */
+.hero{position:relative;height:100vh;height:100svh;min-height:540px;background:linear-gradient(#0cadec,#6cc3ee 45%,var(--grass) 60%);overflow:hidden;isolation:isolate}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.title{position:absolute;inset:max(22px,env(safe-area-inset-top)) 0 auto;display:flex;flex-direction:column;align-items:center;padding:0 20px;pointer-events:none}
+.logo{position:relative;width:min(74vw,520px,56vh);margin-top:30px;animation:rise 1s cubic-bezier(.3,1.5,.5,1) both}
+.logo img{width:100%;height:auto}
+.lens{position:absolute;width:7.8%;aspect-ratio:1;border-radius:50%;background:url(assets/logo.webp) 0 0/1282% auto;pointer-events:auto;cursor:pointer}
+.lens.a{left:16.9%;top:27.4%;background-position:18.3% 32.3%}
+.lens.b{left:61.2%;top:27.4%;background-position:66.4% 32.3%}
+.lens i{display:none}
+.lens.spin{animation:spin .8s cubic-bezier(.3,1.5,.5,1)}
+.title h1{margin-top:10px;font-size:clamp(17px,4.7vw,27px);line-height:1.5;color:#fff;text-align:center;text-shadow:0 2px 0 #0b5f8e,0 0 10px #0878b0}
+.count{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 14px 4px 9px;border-radius:99px;background:var(--cream);border:2.5px solid var(--deep);color:var(--deep);text-decoration:none;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.count img{width:32px;height:auto;image-rendering:pixelated}
+.count.pop{animation:pop .45s}
+.card{position:absolute;left:50%;top:var(--card,30%);display:flex;align-items:center;gap:12px;width:min(88vw,340px);padding:9px 14px 9px 9px;border-radius:18px;background:var(--cream);border:3px solid var(--deep);box-shadow:0 5px 0 #1f6e2f55;transform:translate(-50%,-14px) scale(.9);opacity:0;visibility:hidden;transition:.28s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.card.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.card .pic{flex:none;width:68px;height:68px;border-radius:11px;background-color:#dcefd6}
+.card p{line-height:1.4;font-size:13px;min-width:0}
+.card b{display:block;font-size:18px;line-height:1.3}
+.stars{color:var(--orange);letter-spacing:1px}
+.say{position:absolute;left:0;top:0;max-width:230px;padding:7px 14px;border-radius:16px;background:#fff;border:2.5px solid #a85922;color:#5a3210;font-weight:800;font-size:14px;line-height:1.45;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content}
+.say.on{opacity:1}
+.say::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;margin-left:-6px;background:#fff;border:solid #a85922;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.go{position:absolute;inset:auto 0 0;height:var(--go);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 20px max(6px,env(safe-area-inset-bottom));pointer-events:none}
+.go>*{pointer-events:auto}
+.hero{--go:128px}
+.cta{display:flex;align-items:center;justify-content:center;width:min(100%,420px);min-height:66px;padding:10px 24px;border-radius:99px;background:var(--green);border:3px solid var(--cream);box-shadow:0 0 0 3px var(--deep),0 7px 0 3px var(--deep),0 14px 22px #0d3a1755;color:#fff;font-size:clamp(17px,4.9vw,21px);line-height:1.3;text-align:center;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+.cta:hover{background:#2a9240}
+.cta:active{transform:translateY(5px);box-shadow:0 0 0 3px var(--deep),0 1px 0 3px var(--deep)}
+.cta.call{animation:call .9s}
+.more{color:#0f3d19;font-size:14px;font-weight:800;text-decoration:none;padding:4px 14px}
+.more::after{content:"";display:inline-block;width:8px;height:8px;margin:0 0 3px 9px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg)}
+
+/* ---- 図鑑 ---- */
+main section{padding:clamp(56px,11vw,104px) 20px}
+.in{max-width:920px;margin:auto}
+.dex{background:var(--cream)}
+.lead{margin-top:12px;max-width:34em}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:20px}
+.cell{aspect-ratio:1;border-radius:14px;background:#f5e7bf;border:2px solid var(--line);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:background .3s,border-color .3s}
+.pic{display:block;background:url(assets/creatures.webp) 0 0/800% 600%;image-rendering:pixelated}
+.cell .pic{width:84%;aspect-ratio:1;filter:brightness(0) opacity(.72);transition:filter .35s}
+.cell:hover{border-color:#cba95a}
+.cell.got{background:#e0f1da;border-color:#8cc592}
+.cell.got .pic{filter:none}
+.cell.flip .pic{animation:pop .45s}
+.told{position:sticky;top:0;z-index:2;margin:22px -8px 0;padding:9px 8px;background:var(--cream);min-height:50px;font-weight:800;font-size:17px;line-height:1.7}
+.told small{font-size:13px;font-weight:500;margin-right:9px}
+.told .stars{margin-left:9px;font-size:14px}
+
+/* ---- 遊びかた ---- */
+.ways{background:#dff0d8}
+.ways ul{list-style:none;padding:0;margin-top:30px;display:grid;gap:26px}
+.ways li{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center}
+.ways li img{width:84px;height:84px;object-fit:contain;object-position:50% 100%;image-rendering:pixelated}
+.ways h3{font-size:20px;line-height:1.5}
+@media(min-width:560px){.grid{grid-template-columns:repeat(8,1fr);gap:9px}}
+@media(min-width:760px){.grid{grid-template-columns:repeat(12,1fr)}.ways ul{grid-template-columns:repeat(3,1fr)}.ways li{grid-template-columns:1fr;align-content:start}.ways li img{width:104px;height:104px;object-position:0 100%}}
+
+/* ---- おわり ---- */
+.end{background:var(--grass);text-align:center;padding-bottom:36px!important}
+.end .in{display:flex;flex-direction:column;align-items:center;gap:26px}
+.end h2{color:#0d3516}
+.aruki{width:min(56vw,250px);-webkit-tap-highlight-color:transparent;transform-origin:50% 100%}
+.aruki img{width:100%;height:auto}
+.aruki.hop{animation:hop .75s}
+footer{margin-top:34px;font-size:14px;font-weight:800}
+footer a{display:inline-block;padding:10px 14px;color:#0d3516;text-underline-offset:4px}
+
+.bar{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;padding:10px 16px max(14px,env(safe-area-inset-bottom));transform:translateY(130%);visibility:hidden;transition:.3s;pointer-events:none}
+.bar .cta{min-height:56px;pointer-events:auto;box-shadow:0 0 0 3px var(--deep),0 4px 0 3px var(--deep),0 8px 22px #0d3a1777}
+.bar.on{transform:none;visibility:visible}
+
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.94)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{40%{transform:scale(1.18)}}
+@keyframes call{20%,60%{transform:translateY(-9px) scale(1.03)}40%,80%{transform:none}}
+@keyframes hop{15%{transform:scale(1.07,.9)}45%{transform:translateY(-46px) scale(.96,1.06)}75%{transform:scale(1.06,.92)}}
+@media(max-height:700px){.hero{--go:112px}.logo{margin-top:36px}.cta{min-height:58px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero" id="hero">
+  <canvas id="scene" role="img" aria-label="草原を歩くロボットのアルキ。生き物の影を見つけて図鑑に登録します。"></canvas>
+  <noscript><img src="assets/aruki-hello.webp" alt="アルキ" style="position:absolute;left:50%;bottom:170px;width:210px;margin-left:-105px"></noscript>
+  <div class="title">
+    <div class="logo" id="logo"><img src="assets/logo.webp" width="1100" height="236" alt="Faunark"><span class="lens a"></span><span class="lens b"></span></div>
+    <h1>歩いて出会う、<span class="ph">生き物図鑑</span></h1>
+  </div>
+  <div class="card" id="card" role="status"></div>
+  <div class="say" id="say" aria-hidden="true"></div>
+  <a class="count" id="count" href="#dex" aria-label="図鑑を見る"><img src="assets/dex.webp" width="192" height="138" alt=""><span id="num">0/1,000</span></a>
+  <div class="go">
+    <a class="cta" id="cta" href="https://apps.apple.com/app/faunark/id6842544839">App StoreでFaunarkを見る</a>
+    <a class="more" href="#dex">どんな生き物がいる？</a>
+  </div>
+</header>
+
+<section class="dex" id="dex">
+  <div class="in">
+    <h2><span class="ph">1,000種、</span><span class="ph">ぜんぶ実在の生き物。</span></h2>
+    <p class="lead">その場で、または歩きながら探索して、範囲の中にいる生き物と出会い、図鑑に集めるアプリです。</p>
+    <p class="told" id="told" role="status">影を押すと、正体が分かるよ。</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="ways">
+  <div class="in">
+    <h2><span class="ph">その場でも、</span><span class="ph">歩きながらでも。</span></h2>
+    <ul>
+      <li><img src="assets/telescope.webp" alt="" loading="lazy"><div><h3>その場で広げる</h3><p>立ち止まったまま、探索の円が広がります。</p></div></li>
+      <li><img src="assets/boots.webp" alt="" loading="lazy"><div><h3>動きながら探す</h3><p>歩いた道に沿って、生き物を探します。</p></div></li>
+      <li><img src="assets/dex.webp" alt="" loading="lazy"><div><h3>図鑑に集める</h3><p>はじめて出会った生き物は、図鑑に登録されます。</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="end" id="end">
+  <div class="in">
+    <button class="aruki" id="aruki" aria-label="アルキを跳ねさせる"><img src="assets/aruki-hello.webp" width="560" height="531" alt="" loading="lazy"></button>
+    <h2><span class="ph">きみの街には、</span><span class="ph">何がいるかな？</span></h2>
+    <a class="cta" href="https://apps.apple.com/app/faunark/id6842544839">App StoreでFaunarkを見る</a>
+  </div>
+  <footer><a href="privacy.html">プライバシーポリシー</a></footer>
+</section>
+</main>
+<div class="bar" id="bar"><a class="cta" href="https://apps.apple.com/app/faunark/id6842544839">App StoreでFaunarkを見る</a></div>
+
+<script>
+(() => {
+'use strict';
+// [図鑑No., 名前, ★]。並びは creatures.webp のマス（8列×6行）と同じ。
+const LIST = [[530,"ニホンアマガエル",3],[200,"アカギツネ",1],[214,"アナウサギ",1],[13,"ナナホシテントウ",1],[137,"マガモ",1],[206,"アライグマ",1],[225,"キタリス",1],[199,"オオカミ",2],[212,"ナミハリネズミ",1],[281,"セイヨウタンポポ",1],[268,"ベニテングタケ",1],[825,"ノコギリクワガタ",4],[160,"ハクセキレイ",1],[64,"モンシロチョウ",1],[128,"オオサンショウウオ",5],[42,"ベニシジミ",1],[134,"ハクトウワシ",1],[123,"ウシガエル",1],[157,"ツバメ",1],[775,"シジュウカラ",2],[25,"セイヨウミツバチ",1],[580,"アブラゼミ",3],[161,"ヨーロッパコマドリ",1],[203,"ライオン",2],[218,"アフリカゾウ",2],[207,"ジャイアントパンダ",5],[195,"キリン",5],[209,"ホッキョクグマ",4],[211,"コアラ",3],[217,"カモノハシ",4],[177,"オニオオハシ",3],[178,"オウサマペンギン",5],[147,"インドクジャク",2],[789,"チリーフラミンゴ",2],[246,"アオウミガメ",1],[252,"ミズダコ",5],[331,"カクレクマノミ",4],[84,"キンギョ",3],[186,"ホホジロザメ",5],[188,"ジンベエザメ",5],[973,"ヒグマ",2],[538,"ラッコ",3],[110,"ツノダシ",2],[82,"アメリカカブトガニ",2],[48,"オオカバマダラ",1],[761,"ヒョウ",3],[711,"テングザル",5],[375,"ハクセンシオマネキ",5]];
+const FIELD = 24;            // 先頭24種が、最初の画面の草原に出る
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+
+// ---- 図鑑 ----
+const got = new Set(), cells = [];
+const place = i => `${i % 8 / 7 * 100}% ${(i >> 3) / 5 * 100}%`;
+const no = i => 'No.' + String(LIST[i][0]).padStart(3, '0');
+const stars = i => '★'.repeat(LIST[i][2]);
+LIST.forEach((c, i) => {
+  const b = document.createElement('button'), s = document.createElement('span');
+  b.className = 'cell'; s.className = 'pic'; s.style.backgroundPosition = place(i);
+  b.setAttribute('aria-label', no(i) + ' まだ分からない生き物');
+  b.append(s); $('grid').append(b); cells.push(b);
+  b.onclick = () => {
+    register(i);
+    b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip');
+    $('told').innerHTML = `<small>${no(i)}</small>${c[1]}<span class="stars" aria-label="レア度${c[2]}">${stars(i)}</span>`;
+  };
+});
+function register(i) {
+  if (got.has(i)) return;
+  got.add(i);
+  cells[i].classList.add('got');
+  cells[i].setAttribute('aria-label', no(i) + ' ' + LIST[i][1]);
+  $('num').textContent = got.size + '/1,000';
+  $('count').classList.remove('pop'); void $('count').offsetWidth; $('count').classList.add('pop');
+}
+
+// ---- 下に出るボタン。ほかのボタンが見えている間は隠す ----
+if ('IntersectionObserver' in window) {
+  const seen = new Set();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+    $('bar').classList.toggle('on', !seen.size);
+  });
+  io.observe($('cta')); io.observe($('end'));
+}
+$('aruki').onclick = e => {
+  const a = e.currentTarget; a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop');
+};
+
+// ---- 草原 ----
+// 長さの単位は、背景イラスト（1152×2048）の1画素。y は下向き。
+const hero = $('hero'), cv = $('scene'), g = cv.getContext('2d');
+if (!g) return;
+const load = n => { const i = new Image(); i.decoding = 'async'; i.src = `assets/${n}.webp`; return i; };
+const ok = i => i.complete && i.naturalWidth > 0;
+const art = {};
+for (const n of ['far', 'stage', 'aruki', 'creatures', 'cloud-1', 'cloud-2', 'cloud-4', 'butterfly', 'bee']) art[n] = load(n);
+addEventListener('load', () => { art.play = load('aruki-play'); });
+const TILE = 1152, TOP = 1748, BOTTOM = 1965;
+const CW = 312, CH = 300, FOOT = 287, SIZE = 385;     // アルキの1コマ、足の位置、草原での幅
+const PLAY = {                                        // aruki-play.webp の [最初のコマ, 枚数, 毎秒]
+  happy: [0, 12, 15], surprised: [12, 8, 12], spin: [20, 16, 24], pout: [36, 8, 9]
+};
+let W, H, dpr, k, floor, view;
+function resize() {
+  W = hero.clientWidth; H = hero.clientHeight;
+  dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  floor = H - parseFloat(getComputedStyle(hero).getPropertyValue('--go')) + 6;
+  k = clamp(floor / 1330, .4, .95);
+  view = W / k;
+  const h1 = hero.querySelector('h1').getBoundingClientRect(), top = hero.getBoundingClientRect().top;
+  hero.style.setProperty('--card', h1.bottom - top + 12 + 'px');
+}
+const X = (x, depth = 1) => (x - cam * depth) * k;
+const Y = y => floor - (2048 - y) * k;
+const near = y => .84 + (y - TOP) / (BOTTOM - TOP) * .26;
+
+const bot = { x: 0, y: 1862, face: 0, tilt: 0, step: 0, goal: null, idle: 0, act: null, t: 0, z: 0, pokes: 0, poked: -9 };
+let cam = 0, now = 0, wild = [], trail = [], blooms = [], drops = [], ping = null, nextPing = 1.2;
+let queue = [...Array(FIELD).keys()], finds = 0, touched = false, eye = null;
+resize(); cam = -view / 2;
+
+function spawn(x) {
+  if (!queue.length) queue = [...Array(FIELD).keys()].filter(i => !wild.some(w => w.i === i));
+  const i = queue.shift();
+  wild.push({ i, x, y: TOP + 20 + ((i * 67) % 150), got: 0, hit: -9 });
+}
+spawn(Math.min(view * .36, 520));
+function populate() {
+  const gap = 760 + (finds % 3) * 130;
+  const xs = wild.map(w => w.x), hi = Math.max(...xs), lo = Math.min(...xs);
+  if (hi < cam + view * 1.1) spawn(Math.max(hi + gap, cam + view * 1.12));
+  if (lo > cam - view * .1) spawn(Math.min(lo - gap, cam - view * .12));
+  wild = wild.filter(w => {
+    const keep = w.x > cam - view - 1500 && w.x < cam + 2 * view + 1500;
+    if (!keep && !w.got) queue.push(w.i);
+    return keep;
+  });
+}
+
+let sayEnd = 0;
+function say(text, sec = 2.6) { $('say').textContent = text; $('say').classList.add('on'); sayEnd = now + sec; }
+function act(name, sec, jump = 0, then) { bot.act = { name, sec, jump, then }; bot.t = 0; bot.goal = null; bot.idle = 0; }
+
+let cardEnd = 0;
+function find(w) {
+  w.got = now; finds++;
+  bot.face = clamp((w.x - bot.x) / 200, -.6, .6);
+  const fresh = !got.has(w.i), n = finds;
+  act('surprised', .5, 60, () => {
+    register(w.i);
+    $('card').innerHTML = `<span class="pic" style="background-position:${place(w.i)}"></span><p>${no(w.i)} <span class="stars" aria-label="レア度${LIST[w.i][2]}">${stars(w.i)}</span><b>${LIST[w.i][1]}</b>${fresh ? '図鑑に登録！' : 'また会えたね'}</p>`;
+    $('card').classList.add('on'); cardEnd = now + 3;
+    act('happy', 1.6, 34, () => {
+      if (n === 1 && !touched) say('草原を押すと、そこへ歩くよ', 3.5);
+      if (n % 3 === 0) {
+        say('きみの街にも、いるよ！', 3.2);
+        $('cta').classList.remove('call'); void $('cta').offsetWidth; $('cta').classList.add('call');
+      }
+    });
+  });
+}
+function poke() {
+  if (bot.act && bot.act.name === 'pout') return;
+  bot.pokes = now - bot.poked < 2.2 ? bot.pokes + 1 : 1; bot.poked = now;
+  if (bot.pokes >= 5) { bot.pokes = 0; say('むぅ…'); act('pout', 1.9); }
+  else if (bot.pokes % 2) act('spin', 16 / 24, 150, () => act('happy', .8, 26));
+  else act('happy', 1.3, 60);
+}
+
+// ---- 操作 ----
+let down = null;
+const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const clouds = [['cloud-2', 90, 960], ['cloud-1', 760, 850], ['cloud-4', 1330, 1010]].map(([n, x, y]) => ({ n, x, y, hit: -9 }));
+const cloudX = c => { const span = Math.max(view, 1152) + 700; return ((((c.x + now * 9 - cam * .12) % span) + span) % span - 300) * k; };
+function walkTo(sx, sy) {
+  bot.goal = { x: cam + sx / k, y: clamp(2048 - (floor - sy) / k, TOP, BOTTOM) };
+  bot.idle = 0; touched = true;
+}
+function tap(sx, sy) {
+  touched = true;
+  const s = SIZE * near(bot.y) * k, bx = X(bot.x), by = Y(bot.y) - bot.z * k;
+  if (Math.abs(sx - bx) < s * .46 && sy < by + 12 && sy > by - s * .95) return poke();
+  for (const c of clouds) {
+    const x = cloudX(c), y = Y(c.y), i = art[c.n];
+    if (sx > x - 12 && sx < x + i.naturalWidth * k * 1.3 + 12 && sy > y - 12 && sy < y + i.naturalHeight * k * 1.3 + 12) {
+      c.hit = now;
+      for (let n = 0; n < 16; n++) drops.push({ x: cam + (x + Math.random() * i.naturalWidth * k * 1.3) / k, y: c.y + 80, v: 0, wait: Math.random() * .9, end: TOP + Math.random() * 180 });
+      return;
+    }
+  }
+  if (bot.act && bot.act.name !== 'happy') return;
+  bot.act = null;
+  const w = wild.find(w => !w.got && Math.abs(sx - X(w.x)) < 125 * k + 8 && sy < Y(w.y) + 14 && sy > Y(w.y) - 230 * k);
+  if (w) { bot.goal = { x: w.x - Math.sign(w.x - bot.x) * 225, y: w.y + 14 }; bot.idle = 0; return; }
+  walkTo(sx, sy);
+  if (sy > Y(TOP - 30)) bloom(bot.goal.x, bot.goal.y);
+}
+function bloom(x, y) { blooms.push({ x, y, t: now, c: ['#fff', '#ffd43b', '#ff8a70', '#f7a8c4'][Math.random() * 4 | 0] }); if (blooms.length > 40) blooms.shift(); }
+cv.addEventListener('pointerdown', e => { down = [...at(e), false]; eye = [...at(e), now]; });
+cv.addEventListener('pointermove', e => {
+  const p = at(e); eye = [...p, now];
+  if (!down) return;
+  if (Math.hypot(p[0] - down[0], p[1] - down[1]) > 12) down[2] = true;
+  if (down[2] && !bot.act) walkTo(...p);
+});
+cv.addEventListener('pointerup', e => { if (down && !down[2]) tap(...at(e)); down = null; });
+cv.addEventListener('pointercancel', () => { down = null; });
+hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { eye = [...at(e), now]; lens(e); } });
+addEventListener('keydown', e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!d || !visible || bot.act || e.altKey || e.ctrlKey || e.metaKey) return;
+  bot.goal = { x: bot.x + d * 170, y: bot.y }; bot.idle = 0; touched = true;
+});
+// ロゴのレンズも、こちらを見る
+const lenses = [...document.querySelectorAll('.lens')];
+function lens(e) {
+  if (calm) return;
+  for (const l of lenses) {
+    const r = $('logo').getBoundingClientRect(), x = r.left + (l.offsetLeft + l.offsetWidth / 2), y = r.top + (l.offsetTop + l.offsetHeight / 2);
+    const d = Math.hypot(e.clientX - x, e.clientY - y) || 1, m = Math.min(1, d / 160) * l.offsetWidth * .1;
+    l.style.translate = `${(e.clientX - x) / d * m}px ${(e.clientY - y) / d * m}px`;
+  }
+}
+for (const l of lenses) l.onclick = () => { l.classList.remove('spin'); void l.offsetWidth; l.classList.add('spin'); };
+
+// ---- 1コマ進める ----
+function update(dt) {
+  now += dt;
+  const b = bot;
+  b.t += dt; b.z = 0;
+  if (b.act) {
+    const a = b.act;
+    if (a.jump) b.z = Math.abs(Math.sin(Math.PI * b.t / (a.name === 'happy' ? .4 : a.sec))) * a.jump;
+    if (b.t >= a.sec) { b.act = null; b.z = 0; if (a.then) a.then(); }
+  } else if (b.goal) {
+    const dx = b.goal.x - b.x, dy = b.goal.y - b.y, d = Math.hypot(dx, dy * 1.6);
+    const dir = Math.abs(dx) > 6 ? Math.sign(dx) : Math.sign(b.face) || 1;
+    b.face += clamp(dir - b.face, -dt * 7, dt * 7);
+    if (d < 5) { b.goal = null; b.idle = 0; }
+    else if (Math.abs(dir - b.face) < .5) {
+      const v = Math.min(d, (d > 700 ? 420 : 250) * dt) / d;
+      b.x += dx * v; b.y += dy * v; b.step += d * v / 96;
+      const last = trail[trail.length - 1];
+      if (!last || Math.hypot(last.x - b.x, last.y - b.y) > 46) trail.push({ x: b.x, y: b.y, t: now });
+    }
+  } else {
+    b.idle += dt;
+    let fx = calm ? 0 : Math.sin(now * .9) * .45, fy = 0;
+    if (eye && now - eye[2] < 3) {
+      fx = clamp((eye[0] - X(b.x)) / 260, -1, 1); fy = clamp((Y(b.y - 170) - eye[1]) / 190, -1, 1);
+    }
+    b.face += (fx - b.face) * ease(6, dt); b.tilt += (fy - b.tilt) * ease(6, dt);
+    if (!calm && b.idle > (touched ? 3.5 : 1.3) && now > sayEnd - 1) {     // ひとりでも探しに行く
+      const w = wild.filter(w => !w.got && w.x > b.x).sort((p, q) => p.x - q.x)[0];
+      if (w) b.goal = { x: w.x - 225, y: w.y + 14 };
+    }
+  }
+  if (!b.act) for (const w of wild) if (!w.got && Math.hypot(w.x - b.x, (w.y - b.y) * 1.4) < 260) { find(w); break; }
+  const want = b.x - view / 2 + (W > 760 ? 0 : clamp(b.face, -1, 1) * view * .1);
+  cam += (want - cam) * ease(2.6, dt);
+  populate();
+  if (now > nextPing) { ping = { x: b.x, y: b.y, t: now }; nextPing = now + 3.2; }
+  if (ping) for (const w of wild) {
+    const r = (now - ping.t) * 520, d = Math.hypot(w.x - ping.x, (w.y - ping.y) * 2.4);
+    if (!w.got && r > d && d < 760 && w.hit < ping.t) w.hit = now;
+  }
+  trail = trail.filter(p => now - p.t < 5);
+  for (const d of drops) if ((d.wait -= dt) < 0) { d.v += 1500 * dt; d.y += d.v * dt; if (d.y > d.end) { d.dead = true; if (Math.random() < .5) bloom(d.x, d.end); } }
+  drops = drops.filter(d => !d.dead);
+  if (cardEnd && now > cardEnd) { $('card').classList.remove('on'); cardEnd = 0; }
+  if (now > sayEnd) $('say').classList.remove('on');
+}
+
+// ---- 描く ----
+function tiles(img, depth, y, h) {            // 1枚おきに裏返して、切れ目なくつなぐ
+  if (!ok(img)) return;
+  const w = TILE * k, off = cam * depth + 576;
+  for (let n = Math.floor(off / TILE); n * TILE < off + view; n++) {
+    const x = (n * TILE - off) * k;
+    g.save();
+    if (n & 1) { g.translate(x + w, 0); g.scale(-1, 1); } else g.translate(x, 0);
+    g.drawImage(img, 0, y, w + 1, h); g.restore();
+  }
+}
+function shade(x, y, r) { g.fillStyle = 'rgba(16,84,44,.28)'; g.beginPath(); g.ellipse(x, y, r, r * .2, 0, 0, 7); g.fill(); }
+const buf = document.createElement('canvas'); buf.width = buf.height = 96; const bg = buf.getContext('2d');
+function creature(w) {
+  if (!ok(art.creatures)) return;
+  const s = 225 * near(w.y) * k, x = X(w.x), y = Y(w.y);
+  if (x < -s || x > W + s) return;
+  const age = w.got ? now - w.got : 0, hit = now - w.hit;
+  let sx = 1, sy = 1, lift = 0;
+  if (w.got) { lift = age < 2.2 ? Math.abs(Math.sin(age * 7)) * 26 * k * Math.max(0, 1 - age / 2.2) : 0; const p = Math.max(0, 1 - Math.abs(age - .5) * 4); sx = sy = 1 + p * .22; }
+  else if (hit < .7) { sy = 1 + Math.sin(hit * 26) * .09 * (1 - hit / .7); sx = 2 - sy; }
+  shade(x, y, s * .36);
+  bg.globalCompositeOperation = 'source-over'; bg.clearRect(0, 0, 96, 96);
+  bg.drawImage(art.creatures, w.i % 8 * 96, (w.i >> 3) * 96, 96, 96, 0, 0, 96, 96);
+  const white = w.got ? (age < .5 ? age * 2 : Math.max(0, 1 - (age - .5) * 3.5)) : 0;
+  bg.globalCompositeOperation = 'source-atop';
+  if (!w.got || age < .5) { bg.fillStyle = '#0d3b26'; bg.fillRect(0, 0, 96, 96); }
+  if (white) { bg.fillStyle = `rgba(255,255,240,${white})`; bg.fillRect(0, 0, 96, 96); }
+  g.imageSmoothingEnabled = false;
+  g.drawImage(buf, x - s * sx / 2, y - s * sy - lift, s * sx, s * sy);
+  g.imageSmoothingEnabled = true;
+  if (!w.got) {
+    const o = hit < 1.6 ? 1 : .0;
+    if (o) { g.font = `800 ${Math.max(20, 62 * k)}px Rounded,sans-serif`; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#1f6e2f'; g.fillStyle = '#fff'; g.lineJoin = 'round'; const ty = y - s * 1.04 - Math.abs(Math.sin(hit * 6)) * 6; g.strokeText('？', x, ty); g.fillText('？', x, ty); }
+  }
+}
+function robot() {
+  const b = bot, s = SIZE * near(b.y) * k, x = X(b.x), y = Y(b.y);
+  let img = art.aruki, f;
+  if (b.act && art.play && ok(art.play)) {
+    const p = PLAY[b.act.name]; img = art.play; f = p[0] + Math.floor(b.t * p[2]) % p[1];
+  } else if (b.goal && Math.abs(b.face) > .9) f = (b.face > 0 ? 0 : 16) + Math.floor((b.step % 1) * 16);
+  else f = 32 + (b.goal || b.act ? 1 : b.tilt > .45 ? 0 : b.tilt < -.45 ? 2 : 1) * 13 + clamp(Math.round(b.face * 6) + 6, 0, 12);
+  shade(x, y - 4 * k, s * .4 * (1 - Math.min(.45, b.z / 320)));
+  if (!ok(img)) return;
+  const br = !b.goal && !b.act && !calm ? Math.sin(now * 3.4) * .012 : 0, h = s * CH / CW * (1 + br), w = s * (1 - br);
+  g.drawImage(img, f % 12 * CW, (f / 12 | 0) * CH, CW, CH, x - w / 2, y - h * FOOT / CH - b.z * k, w, h);
+}
+function flower(p) {
+  const a = Math.min(1, (now - p.t) * 4), s = 15 * k * (1.5 * a - .5 * a * a) * near(p.y), x = X(p.x), y = Y(p.y);
+  g.strokeStyle = '#1f7d3b'; g.lineWidth = 5 * k; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s * 2); g.stroke();
+  g.fillStyle = p.c;
+  for (let i = 0; i < 5; i++) { const q = i * 1.2566 - 1.57; g.beginPath(); g.arc(x + Math.cos(q) * s * .8, y - s * 2 + Math.sin(q) * s * .8, s * .62, 0, 7); g.fill(); }
+  g.fillStyle = '#f08c00'; g.beginPath(); g.arc(x, y - s * 2, s * .5, 0, 7); g.fill();
+}
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.imageSmoothingQuality = 'high';
+  const sky = g.createLinearGradient(0, 0, 0, Y(1300)); sky.addColorStop(0, '#0cadec'); sky.addColorStop(1, '#6cc3ee');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  tiles(art.far, .35, Y(400), 1500 * k);
+  for (const c of clouds) if (ok(art[c.n])) {
+    const i = art[c.n], h = now - c.hit, q = h < .8 ? Math.sin(h * 22) * .1 * (1 - h / .8) : 0, w = i.naturalWidth * k * 1.3, t = i.naturalHeight * k * 1.3;
+    g.globalAlpha = .92; g.drawImage(i, cloudX(c) - w * q / 2, Y(c.y) + t * q / 2, w * (1 + q), t * (1 - q)); g.globalAlpha = 1;
+  }
+  tiles(art.stage, 1, Y(1306), 742 * k);
+  const base = g.createLinearGradient(0, floor, 0, H); base.addColorStop(0, '#49bb60'); base.addColorStop(1, '#49b75c');
+  g.fillStyle = base; g.fillRect(0, floor - 1, W, H - floor + 2);
+  for (const p of trail) { g.fillStyle = `rgba(255,255,255,${.75 * (1 - (now - p.t) / 5)})`; g.beginPath(); g.ellipse(X(p.x), Y(p.y), 9 * k, 5 * k, 0, 0, 7); g.fill(); }
+  if (ping && now - ping.t < 1.5) {
+    const r = (now - ping.t) * 520 * k;
+    g.save(); g.beginPath(); g.rect(0, Y(1660), W, H); g.clip();
+    g.strokeStyle = `rgba(255,255,255,${.8 * (1 - (now - ping.t) / 1.5)})`; g.lineWidth = 7 * k;
+    g.beginPath(); g.ellipse(X(ping.x), Y(ping.y), r, r * .42, 0, 0, 7); g.stroke(); g.restore();
+  }
+  const all = [...wild.map(w => [w.y, creature, w]), ...blooms.map(p => [p.y, flower, p]), [bot.y, robot]];
+  all.sort((a, b) => a[0] - b[0]).forEach(o => o[1](o[2]));
+  g.strokeStyle = '#d8f3ff'; g.lineWidth = 5 * k; g.lineCap = 'round';
+  for (const d of drops) if (d.wait < 0) { g.beginPath(); g.moveTo(X(d.x), Y(d.y)); g.lineTo(X(d.x), Y(d.y - 26)); g.stroke(); }
+  // チョウはアルキのまわりを、ハチは花のあたりを飛ぶ
+  const fly = (i, x, y, s, flap) => { if (!ok(i)) return; const w = i.naturalWidth * k * s; g.save(); g.translate(x, y); g.scale(flap, 1); g.drawImage(i, -w / 2, -w / 2, w, w * i.naturalHeight / i.naturalWidth); g.restore(); };
+  const t = calm ? 0 : now;
+  fly(art.butterfly, X(cam + view * .5 + Math.sin(t * .37) * view * .36, 1), Y(1400 + Math.sin(t * .9) * 60), .62, .55 + .45 * Math.abs(Math.cos(t * 9)));
+  const m = Math.round((cam + view / 2 + 1152 - 576) / 2304) * 2304 - 576 - 60;   // 花の群れに近い場所
+  fly(art.bee, X(m + Math.sin(t * .8) * 90), Y(1520 + Math.sin(t * 5) * 14), .8, 1);
+  if (sayEnd > now) {
+    const el = $('say'), w = el.offsetWidth, x = clamp(X(bot.x), w / 2 + 8, W - w / 2 - 8);
+    el.style.transform = `translate(${x - w / 2}px,${Y(bot.y) - (SIZE * .93 * near(bot.y) + bot.z) * k - el.offsetHeight - 8}px)`;
+  }
+}
+
+let visible = true, last = 0, raf = 0;
+function loop(t) {
+  raf = 0;
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  update(dt); draw();
+  start();
+}
+function start() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; start(); }).observe(cv);
+document.addEventListener('visibilitychange', start);
+addEventListener('resize', () => { const mid = cam + view / 2; resize(); cam = mid - view / 2; });
+start();
+})();
+</script>
+</body>
+</html>
